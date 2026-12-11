@@ -37,10 +37,14 @@ GIT_TERMINAL_PROMPT=0 git push -u origin main || { echo "!! push 실패 (권한/
 
 echo "== 5. GitHub Pages 활성화"
 if ! gh api "repos/$REPO/pages" >/dev/null 2>&1; then
-  gh api "repos/$REPO/pages" -X POST \
-    -f build_type=legacy -f "source[branch]=main" -f "source[path]=/" >/dev/null 2>&1 \
-    && echo "   Pages 생성 요청 완료" \
-    || echo "   !! API로 Pages 활성화 불가 → Settings → Pages 에서 Branch: main / (root) 선택 필요"
+  if out=$(gh api "repos/$REPO/pages" -X POST \
+      -f build_type=legacy -f "source[branch]=main" -f "source[path]=/" 2>&1); then
+    echo "   Pages 생성 요청 완료"
+  else
+    echo "   !! API로 Pages 활성화 불가: $(printf '%s' "$out" | head -1)"
+    echo "      → https://github.com/$REPO/settings/pages 에서"
+    echo "        Source: Deploy from a branch → main / (root) → Save"
+  fi
 fi
 
 echo "== 6. 라이브 확인 (최대 3분)"
