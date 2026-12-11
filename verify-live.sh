@@ -15,9 +15,16 @@ for i in $(seq 1 18); do
   sleep 10
 done
 
-echo "== 핵심 요소 확인"
+echo "== 핵심 요소 확인 (index.html)"
 body=$(curl -sL "$URL")
-for k in "선물체크" "부이 폴딩 카메라" "수수료를 제공받습니다" "assets/logo.png"; do
+# 상품 카드 문구는 products.json 에서 클라이언트가 렌더하므로 HTML 에는 없습니다.
+for k in "선물체크" "수수료를 제공받습니다" "assets/logo.png" "products.json"; do
   printf '   %-24s %s\n' "$k" "$(printf '%s' "$body" | grep -c "$k")"
 done
 echo "   index.html bytes: $(printf '%s' "$body" | wc -c)"
+
+echo "== 데이터 확인 (products.json)"
+json=$(curl -sL "${URL}products.json")
+printf '   %-24s %s\n' "상품 수" "$(printf '%s' "$json" | grep -o '"title"' | wc -l)"
+printf '   %-24s %s\n' "부이 폴딩 카메라" "$(printf '%s' "$json" | grep -c "부이 폴딩 카메라")"
+printf '   %-24s %s\n' "gift-link 링크" "$(printf '%s' "$json" | grep -o 'gift-link\.kakao\.com' | wc -l)"
