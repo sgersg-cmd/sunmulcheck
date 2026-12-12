@@ -19,7 +19,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SRC = [os.path.join(ROOT, "projects", "gift-shorts", "products-batch1.json")]
 OUT = os.path.join(HERE, "products.json")
 IMG_DIR = os.path.join(HERE, "assets", "p")
-IMG_SIZE = 260  # 썸네일 원본 크기(px). 화면 표시는 96px, 고해상도 대비 2.7배
+IMG_SIZE = 900  # 상품 사진 원본 크기(px). 화면 표시는 최대 448px(히어로), 고해상도 대비 2배
 UA = {"User-Agent": "Mozilla/5.0 (compatible; sunmulcheck-page/1.0)"}
 
 # code -> 페이지에 보여줄 짧은 제목 / 카테고리 / 한 줄 설명
