@@ -57,7 +57,7 @@
     width:100%;
     max-width:480px;
     margin:0 auto;
-    padding:calc(28px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom));
+    padding:calc(28px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
   }
 
   /* ── header ── */
@@ -106,8 +106,8 @@
     position:sticky;
     top:0;
     z-index:10;
-    margin:0 -18px;
-    padding:10px 18px 8px;
+    margin:0 -16px;
+    padding:10px 16px 8px;
     background:rgba(252,248,241,.88);
     -webkit-backdrop-filter:saturate(180%) blur(14px);
     backdrop-filter:saturate(180%) blur(14px);
@@ -184,125 +184,112 @@
   }
 
   .count{
-    margin:16px 2px 10px;
+    margin:16px 2px 12px;
     font-size:12.5px;
     font-weight:600;
     color:var(--muted);
     letter-spacing:.01em;
   }
 
-  /* ── cards ── */
-  .list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+  /* ── photo grid ── */
+  .list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px 11px;
+    margin:0;
+    padding:0;
+    list-style:none;
+    align-items:start;
+  }
+  .cell{min-width:0}
   .card{
-    display:flex;
-    gap:13px;
-    align-items:center;
-    padding:11px;
-    border-radius:var(--radius);
-    background:var(--card);
-    box-shadow:var(--shadow);
-    transition:transform .16s ease,box-shadow .16s ease;
+    display:block;
+    transition:transform .16s ease;
   }
-  .card:active{transform:scale(.986)}
-  @media (hover:hover){
-    .card:hover{box-shadow:0 2px 4px rgba(35,32,28,.04),0 16px 32px -18px rgba(35,32,28,.4)}
-  }
-  .thumb{
-    flex:none;
-    width:84px;height:84px;
-    border-radius:15px;
+  .card:active{transform:scale(.982)}
+  .shot{
+    position:relative;
+    aspect-ratio:1 / 1;
+    border-radius:18px;
     overflow:hidden;
     background:#F6F2EA;
+    box-shadow:0 1px 2px rgba(35,32,28,.05), 0 14px 26px -18px rgba(35,32,28,.45);
+    transition:box-shadow .16s ease;
   }
-  .thumb img{width:100%;height:100%;object-fit:cover}
-  .info{min-width:0;flex:1;padding-right:2px}
-  .meta{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    margin-bottom:3px;
-    font-size:11px;
-    font-weight:650;
-    color:var(--muted);
+  .shot img{width:100%;height:100%;object-fit:cover}
+  @media (hover:hover){
+    .card:hover .shot{box-shadow:0 2px 4px rgba(35,32,28,.05), 0 18px 34px -18px rgba(35,32,28,.5)}
   }
   .no{
+    position:absolute;
+    left:9px;top:9px;
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    min-width:24px;
-    height:19px;
-    padding:0 6px;
-    border-radius:7px;
-    background:#F5F0E6;
-    color:#7E776B;
+    min-width:27px;
+    height:23px;
+    padding:0 7px;
+    border-radius:8px;
+    background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    color:var(--ink-soft);
     font-variant-numeric:tabular-nums;
-    font-size:11px;
-    font-weight:750;
-    letter-spacing:.01em;
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.02em;
+    box-shadow:0 1px 3px rgba(35,32,28,.14);
   }
   .badge{
+    position:absolute;
+    left:9px;bottom:9px;
     display:inline-flex;
     align-items:center;
-    height:19px;
-    padding:0 7px;
-    border-radius:7px;
-    background:var(--mint-wash);
-    color:var(--mint-ink);
+    height:23px;
+    padding:0 8px;
+    border-radius:8px;
+    background:rgba(47,127,92,.92);
+    color:#fff;
     font-size:10.5px;
     font-weight:750;
     letter-spacing:.01em;
     white-space:nowrap;
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
   }
   .card h2{
-    margin:0;
-    font-size:15px;
+    margin:9px 2px 0;
+    font-size:14.5px;
     font-weight:700;
     letter-spacing:-.02em;
-    line-height:1.32;
+    line-height:1.36;
     display:-webkit-box;
-    -webkit-line-clamp:2;
+    -webkit-line-clamp:3;
     -webkit-box-orient:vertical;
     overflow:hidden;
   }
-  .note{
-    margin:2px 0 0;
-    font-size:12px;
-    color:var(--muted);
-    font-weight:450;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .price{
-    display:flex;
-    align-items:baseline;
-    gap:6px;
-    margin-top:5px;
-    flex-wrap:wrap;
-  }
-  .now{font-size:16px;font-weight:800;letter-spacing:-.02em}
-  .now small{font-size:12.5px;font-weight:700;margin-left:1px}
-  .was{
-    font-size:12px;
-    color:#B0A99D;
-    text-decoration:line-through;
-    font-weight:500;
-  }
-  .off{
-    font-size:12px;
-    font-weight:800;
-    color:var(--coral);
-  }
 
-  /* featured (#01) */
-  .card.feature{
-    gap:14px;
-    padding:13px;
-    background:linear-gradient(180deg,#FFFDF6 0%,#FFFFFF 60%);
-    box-shadow:0 1px 2px rgba(35,32,28,.05),0 16px 34px -18px rgba(35,32,28,.42),inset 0 0 0 1.5px var(--mint);
+  /* featured (#14 : 최신 영상 상품) */
+  .cell.hero{grid-column:1 / -1}
+  .hero .shot{
+    border-radius:24px;
+    box-shadow:0 1px 2px rgba(35,32,28,.05), 0 20px 38px -20px rgba(35,32,28,.5);
   }
-  .card.feature .thumb{width:96px;height:96px;border-radius:17px}
-  .card.feature h2{font-size:16.5px}
+  .hero .shot::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    border:2px solid var(--mint);
+    pointer-events:none;
+  }
+  .hero .no{left:11px;top:11px}
+  .hero .badge{left:11px;bottom:11px;height:25px;padding:0 10px;font-size:11px}
+  .hero h2{
+    margin-top:11px;
+    font-size:17px;
+    letter-spacing:-.025em;
+  }
 
   .empty{
     margin:44px 0 30px;
@@ -425,7 +412,7 @@
     <div style="height:8px"></div>
     ※ 이 페이지의 링크는 카카오 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.<br />
     ※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.<br />
-    가격·재고·할인은 판매처 사정에 따라 달라질 수 있습니다.
+    상품 구성과 재고는 판매처 사정에 따라 달라질 수 있습니다.
   </footer>
 </div>
 
@@ -440,7 +427,6 @@
   var chipsEl = document.getElementById("chips");
   var toolbarEl = document.getElementById("toolbar");
 
-  var nf = new Intl.NumberFormat("ko-KR");
   var products = [];
   var category = "전체";
   var query = "";
@@ -465,33 +451,21 @@
     return p._n;
   }
 
-  function priceHTML(p) {
-    var html = '<span class="now">' + nf.format(p.price) + "<small>원</small></span>";
-    if (p.listPrice && p.listPrice > p.price) {
-      html += '<span class="was">' + nf.format(p.listPrice) + "원</span>";
-    }
-    if (p.discount > 0) html += '<span class="off">' + p.discount + "%</span>";
-    return html;
-  }
-
   function cardHTML(p, index) {
-    var cls = "card" + (p.badge ? " feature" : "");
     var where = String(p.link).indexOf("coupang.com") !== -1 ? "쿠팡에서 열기" : "카카오 선물하기에서 열기";
-    var meta = '<span class="no">' + esc(p.no) + "</span>";
-    if (p.badge) meta += '<span class="badge">' + esc(p.badge) + "</span>";
-    else meta += "<span>" + esc(p.category) + "</span>";
+    var featured = !!p.badge;
 
     return (
-      '<li><a class="' + cls + '" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer" ' +
-      'aria-label="' + esc(p.no + "번 " + p.title + ", " + nf.format(p.price) + "원, " + where) + '">' +
-        '<div class="thumb"><img src="' + esc(p.image) + '" alt="" loading="' + (index < 3 ? "eager" : "lazy") + '" ' +
-          'decoding="async" referrerpolicy="no-referrer" width="96" height="96" /></div>' +
-        '<div class="info">' +
-          '<div class="meta">' + meta + "</div>" +
-          "<h2>" + esc(p.title) + "</h2>" +
-          (p.note ? '<p class="note">' + esc(p.note) + "</p>" : "") +
-          '<div class="price">' + priceHTML(p) + "</div>" +
+      '<li class="cell' + (featured ? " hero" : "") + '">' +
+      '<a class="card" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer" ' +
+      'aria-label="' + esc(p.no + "번 " + p.title + ", " + where) + '">' +
+        '<div class="shot">' +
+          '<img src="' + esc(p.image) + '" alt="" loading="' + (index < 4 ? "eager" : "lazy") + '" ' +
+            'decoding="async" referrerpolicy="no-referrer" width="900" height="900" />' +
+          '<span class="no">' + esc(p.no) + "</span>" +
+          (featured ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
         "</div>" +
+        "<h2>" + esc(p.title) + "</h2>" +
       "</a></li>"
     );
   }
