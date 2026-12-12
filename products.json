@@ -1,5 +1,23 @@
 [
   {
+    "no": "14",
+    "code": "jpZAmobGnc",
+    "title": "알로코리아 알밤 손난로",
+    "brand": "알로코리아",
+    "category": "가전·디지털",
+    "note": "충전식 · 5,000mAh 보조배터리 겸용",
+    "price": 22900,
+    "listPrice": 0,
+    "discount": 0,
+    "rating": null,
+    "reviews": null,
+    "image": "assets/p/coupang-jpZAmobGnc.webp",
+    "imageSource": "https://www.coupang.com/vp/products/8369854157",
+    "link": "https://link.coupang.com/a/jpZAmobGnc",
+    "store": "쿠팡",
+    "badge": "NEW · 2호 영상"
+  },
+  {
     "no": "01",
     "code": "k81c2Rmg",
     "title": "부이 폴딩 카메라",
@@ -14,7 +32,7 @@
     "image": "assets/p/k81c2Rmg.webp",
     "imageSource": "https://st.kakaocdn.net/product/gift/product/20260319091149_758831ffc74e4de18e5a786463de63ef.jpg",
     "link": "https://gift-link.kakao.com/c/k81c2Rmg",
-    "badge": "NEW · 1호 영상"
+    "badge": ""
   },
   {
     "no": "02",
