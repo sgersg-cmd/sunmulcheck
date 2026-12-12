@@ -269,28 +269,6 @@
     overflow:hidden;
   }
 
-  /* featured (#14 : 최신 영상 상품) */
-  .cell.hero{grid-column:1 / -1}
-  .hero .shot{
-    border-radius:24px;
-    box-shadow:0 1px 2px rgba(35,32,28,.05), 0 20px 38px -20px rgba(35,32,28,.5);
-  }
-  .hero .shot::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius:inherit;
-    border:2px solid var(--mint);
-    pointer-events:none;
-  }
-  .hero .no{left:11px;top:11px}
-  .hero .badge{left:11px;bottom:11px;height:25px;padding:0 10px;font-size:11px}
-  .hero h2{
-    margin-top:11px;
-    font-size:17px;
-    letter-spacing:-.025em;
-  }
-
   .empty{
     margin:44px 0 30px;
     text-align:center;
@@ -453,17 +431,17 @@
 
   function cardHTML(p, index) {
     var where = String(p.link).indexOf("coupang.com") !== -1 ? "쿠팡에서 열기" : "카카오 선물하기에서 열기";
-    var featured = !!p.badge;
+    var hasBadge = !!p.badge;
 
     return (
-      '<li class="cell' + (featured ? " hero" : "") + '">' +
+      '<li class="cell">' +
       '<a class="card" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer" ' +
       'aria-label="' + esc(p.no + "번 " + p.title + ", " + where) + '">' +
         '<div class="shot">' +
           '<img src="' + esc(p.image) + '" alt="" loading="' + (index < 4 ? "eager" : "lazy") + '" ' +
             'decoding="async" referrerpolicy="no-referrer" width="900" height="900" />' +
           '<span class="no">' + esc(p.no) + "</span>" +
-          (featured ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
+          (hasBadge ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
         "</div>" +
         "<h2>" + esc(p.title) + "</h2>" +
       "</a></li>"
