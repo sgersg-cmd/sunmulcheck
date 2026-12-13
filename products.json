@@ -1,5 +1,22 @@
 [
   {
+    "no": "12",
+    "code": "IOMoutfL",
+    "title": "오아 듀얼미스트 무선 미니 가습기",
+    "brand": "오아",
+    "category": "가전·디지털",
+    "note": "무드등 · 저소음",
+    "price": 27800,
+    "listPrice": 29900,
+    "discount": 7,
+    "rating": 4.0,
+    "reviews": 1205,
+    "image": "assets/p/IOMoutfL.webp",
+    "imageSource": "https://st.kakaocdn.net/product/gift/product/20260921143531_f44777c7efcb4d2fa58fda95faaf7eb6.png",
+    "link": "https://gift-link.kakao.com/c/IOMoutfL",
+    "badge": ""
+  },
+  {
     "no": "14",
     "code": "jpZAmobGnc",
     "title": "알로코리아 알밤 손난로",
@@ -202,23 +219,6 @@
     "image": "assets/p/sm0JEZNv.webp",
     "imageSource": "https://st.kakaocdn.net/product/gift/product/20251231151803_463e8fcd000249a7b4abdefe2c7f5474.jpg",
     "link": "https://gift-link.kakao.com/c/sm0JEZNv",
-    "badge": ""
-  },
-  {
-    "no": "12",
-    "code": "IOMoutfL",
-    "title": "오아 듀얼미스트 무선 미니 가습기",
-    "brand": "오아",
-    "category": "가전·디지털",
-    "note": "무드등 · 저소음",
-    "price": 27800,
-    "listPrice": 29900,
-    "discount": 7,
-    "rating": 4.0,
-    "reviews": 1205,
-    "image": "assets/p/IOMoutfL.webp",
-    "imageSource": "https://st.kakaocdn.net/product/gift/product/20260921143531_f44777c7efcb4d2fa58fda95faaf7eb6.png",
-    "link": "https://gift-link.kakao.com/c/IOMoutfL",
     "badge": ""
   },
   {
