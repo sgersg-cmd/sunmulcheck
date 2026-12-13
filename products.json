@@ -1,40 +1,5 @@
 [
   {
-    "no": "12",
-    "code": "IOMoutfL",
-    "title": "오아 듀얼미스트 무선 미니 가습기",
-    "brand": "오아",
-    "category": "가전·디지털",
-    "note": "무드등 · 저소음",
-    "price": 27800,
-    "listPrice": 29900,
-    "discount": 7,
-    "rating": 4.0,
-    "reviews": 1205,
-    "image": "assets/p/IOMoutfL.webp",
-    "imageSource": "https://st.kakaocdn.net/product/gift/product/20260921143531_f44777c7efcb4d2fa58fda95faaf7eb6.png",
-    "link": "https://gift-link.kakao.com/c/IOMoutfL",
-    "badge": ""
-  },
-  {
-    "no": "14",
-    "code": "jpZAmobGnc",
-    "title": "알로코리아 알밤 손난로",
-    "brand": "알로코리아",
-    "category": "가전·디지털",
-    "note": "충전식 · 5,000mAh 보조배터리 겸용",
-    "price": 22900,
-    "listPrice": 0,
-    "discount": 0,
-    "rating": null,
-    "reviews": null,
-    "image": "assets/p/coupang-jpZAmobGnc.webp",
-    "imageSource": "https://www.coupang.com/vp/products/8369854157",
-    "link": "https://link.coupang.com/a/jpZAmobGnc",
-    "store": "쿠팡",
-    "badge": ""
-  },
-  {
     "no": "01",
     "code": "k81c2Rmg",
     "title": "부이 폴딩 카메라",
@@ -222,6 +187,23 @@
     "badge": ""
   },
   {
+    "no": "12",
+    "code": "IOMoutfL",
+    "title": "오아 듀얼미스트 무선 미니 가습기",
+    "brand": "오아",
+    "category": "가전·디지털",
+    "note": "무드등 · 저소음",
+    "price": 27800,
+    "listPrice": 29900,
+    "discount": 7,
+    "rating": 4.0,
+    "reviews": 1205,
+    "image": "assets/p/IOMoutfL.webp",
+    "imageSource": "https://st.kakaocdn.net/product/gift/product/20260921143531_f44777c7efcb4d2fa58fda95faaf7eb6.png",
+    "link": "https://gift-link.kakao.com/c/IOMoutfL",
+    "badge": ""
+  },
+  {
     "no": "13",
     "code": "XxykwpDh",
     "title": "굿나잇21 유기농 허브티 차세트",
@@ -236,6 +218,24 @@
     "image": "assets/p/XxykwpDh.webp",
     "imageSource": "https://st.kakaocdn.net/product/gift/product/20260824141942_334cf4d884234b8092ed785f5f59b73e.jpg",
     "link": "https://gift-link.kakao.com/c/XxykwpDh",
+    "badge": ""
+  },
+  {
+    "no": "14",
+    "code": "jpZAmobGnc",
+    "title": "알로코리아 알밤 손난로",
+    "brand": "알로코리아",
+    "category": "가전·디지털",
+    "note": "충전식 · 5,000mAh 보조배터리 겸용",
+    "price": 22900,
+    "listPrice": 0,
+    "discount": 0,
+    "rating": null,
+    "reviews": null,
+    "image": "assets/p/coupang-jpZAmobGnc.webp",
+    "imageSource": "https://www.coupang.com/vp/products/8369854157",
+    "link": "https://link.coupang.com/a/jpZAmobGnc",
+    "store": "쿠팡",
     "badge": ""
   }
 ]
