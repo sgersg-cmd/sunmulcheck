@@ -5,6 +5,7 @@
 
 - `index.html` — 모바일 우선 Link-in-Bio 페이지 (검색·카테고리 필터·상품 카드)
 - `products.json` — 화면에 그려지는 상품 데이터 (페이지는 이 파일만 읽습니다)
+- `stats.html` — 관리용 클릭 통계 페이지 (검색엔진 noindex, 메인 페이지에서 링크 안 함)
 - `assets/logo.png` — 로고, `assets/p/*.webp` — 상품 사진(900px)
 - `build_products.py` — `../gift-shorts/products-batch1.json`을 `products.json`으로 변환
 - `regen_images.py` — `products.json`의 상품 사진만 900px로 다시 내려받기 (데이터는 그대로)
@@ -32,6 +33,30 @@ git add -A && git commit -m "add: 새 상품" && git push
 돌린 뒤에는 14번 항목을 다시 넣거나, `products.json`을 직접 수정하세요. 사진만 바꿀 때는 `python3 regen_images.py`를 쓰면 데이터가 건드려지지 않습니다.
 
 맨 위 고정 상품은 `build_products.py`의 `PIN_FIRST`로 바꿀 수 있습니다. (현재 `products.json`에는 영상 순서대로 14번이 맨 위에 있습니다.)
+
+## 클릭 추적 (2026-12-18 도입, 무료·가입 없음)
+
+- **어디에 세는가**: 무료 카운터 `https://abacus.jasoncameron.dev` (계정·가입 없음, CORS 허용, IP당 10초에 30요청 한도). 카운터 namespace는 `sgersg-cmd.github.io`.
+- **카드 클릭**: `i-<상품번호>`(상품별)와 `c-<채널>`(채널별)을 1씩 올립니다. 같은 카드를 0.8초 안에 두 번 누른 것은 1회로 셉니다.
+- **페이지 열림**: `v-<채널>`.
+- **채널 판별**: 주소의 `?ch=` → 같은 세션에 저장된 값 → `document.referrer` 도메인(youtube·instagram·facebook·threads·tiktok·naver) → `etc`(기타) 순.
+- **채널별 링크(권장)**: 각 채널 프로필·설명의 링크를 아래처럼 바꾸면 채널 구분이 가장 정확합니다.
+
+| 채널 | 링크 |
+|---|---|
+| 유튜브 (설명·채널 링크) | `https://sgersg-cmd.github.io/sunmulcheck/?ch=yt` |
+| 인스타그램 (프로필) | `https://sgersg-cmd.github.io/sunmulcheck/?ch=ig` |
+| 페이스북 (페이지) | `https://sgersg-cmd.github.io/sunmulcheck/?ch=fb` |
+| 쓰레드 (프로필) | `https://sgersg-cmd.github.io/sunmulcheck/?ch=th` |
+| 틱톡 (소개글 글자) | `https://sgersg-cmd.github.io/sunmulcheck/?ch=tt` |
+| 네이버 블로그 | `https://sgersg-cmd.github.io/sunmulcheck/?ch=nb` |
+
+  `?ch=` 없이 기존 주소(`https://sgersg-cmd.github.io/sunmulcheck/`)로 들어와도 referrer로 추정하고, 그것도 없으면 `etc`로 셉니다.
+- **쿠팡 subId**: 카드 클릭 시 쿠팡 단축링크에 `?subId=sc-<채널>-<번호>` (예: `sc-yt-14`)가 자동으로 붙습니다. 쿠팡 파트너스 리포트의 실적 상세(링크ID → 채널ID)에서도 어느 채널·상품인지 보입니다. 카카오 링크(`gift-link.kakao.com`)는 건드리지 않습니다.
+- **미리보기·검증용**: 주소 끝에 `?track=off`를 붙여 열면 카운터도 subId도 건드리지 않습니다.
+- **통계 보기**: https://sgersg-cmd.github.io/sunmulcheck/stats.html — 채널별 열림·클릭·클릭률, 상품별 클릭 순위. 누적 합계만 보이며(기간별 추이 없음), Abacus 한도 때문에 첫 20개 조회 → 10.8초 대기 → 나머지 조회로 약 11초 걸립니다.
+- **직접 확인**: `curl https://abacus.jasoncameron.dev/get/sgersg-cmd.github.io/i-14` → `{"value":N}` (없는 키는 404 = 0). 6개월간 아무도 조회·적립하지 않으면 카운터가 만료되니, 통계 페이지를 가끔 열면 연장됩니다.
+- **알려진 한계**: 봇 필터 없음, 기간별(일·주) 분리 없음, 같은 사람이 여러 번 누르면 그대로 누적. 쿠팡 파트너스의 클릭 수와는 집계 기준이 달라 절대값이 조금 다를 수 있습니다.
 
 ## 고지
 
