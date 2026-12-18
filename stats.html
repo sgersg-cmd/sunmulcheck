@@ -39,7 +39,7 @@
   header h1{margin:10px 0 2px; font-size:22px; font-weight:800; letter-spacing:-.03em}
   header .sub{margin:0; font-size:12.5px; color:var(--muted); font-weight:550}
   header .sub a{color:var(--mint-ink); text-decoration:none; font-weight:700}
-  .bar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 10px}
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 10px; min-height:36px}
   #status{font-size:12.5px; color:var(--muted); font-weight:600}
   #reload{border:1px solid var(--line); background:#fff; color:var(--ink-soft); font:inherit; font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:999px; cursor:pointer}
   #reload:active{background:#FAF6EE}
@@ -62,8 +62,10 @@
   .rank{font-size:11.5px; color:var(--muted); font-weight:650; text-align:center; font-variant-numeric:tabular-nums}
   .no{display:inline-flex; align-items:center; justify-content:center; height:22px; padding:0 7px; border-radius:7px; background:#2E2A24; color:#fff; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums}
   .title{font-size:13px; font-weight:600; line-height:1.35; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
-  .bar{height:8px; border-radius:999px; background:#F3EDE2; overflow:hidden}
-  .bar i{display:block; height:100%; background:linear-gradient(90deg,#A9DCC2,#2F7F5C); border-radius:999px}
+  .pbar{height:8px; border-radius:999px; background:#F3EDE2; overflow:hidden}
+  .pbar i{display:block; height:100%; background:linear-gradient(90deg,#A9DCC2,#2F7F5C); border-radius:999px}
+  .warn{margin:6px 0 4px; padding:11px 13px; border-radius:14px; background:#FFF7DF; border:1px solid #F6E7B8; color:#8A6A1E; font-size:12px; line-height:1.55; font-weight:550}
+  .warn[hidden]{display:none}
   .cnt{text-align:right; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums}
   .note{margin:18px 2px 0; font-size:11.5px; line-height:1.65; color:var(--muted)}
   .note b{color:var(--ink-soft); font-weight:700}
@@ -86,6 +88,8 @@
     <span id="status">불러오는 중…</span>
     <button id="reload" type="button">새로고침</button>
   </div>
+
+  <p class="warn" id="warn" hidden></p>
 
   <section class="tiles" id="tiles" hidden>
     <div class="tile"><div class="k">페이지 열림</div><div class="v" id="tileOpens">–</div><div class="u">누적</div></div>
@@ -110,7 +114,8 @@
 
   <p class="note">
     <b>집계 방식</b> — 무료 카운터 <code>abacus.jasoncameron.dev</code>(가입 없음)에 이 브라우저가 직접 물어 합산합니다.
-    모든 숫자는 <b>누적 합계</b>이고 기간별 추이는 없습니다.<br />
+    모든 숫자는 <b>누적 합계</b>이고 기간별 추이는 없습니다. 한 사람이 카드를 여러 번 누르면 클릭률이 100%를 넘을 수 있습니다.<br />
+    <b>조회 실패</b> — 네트워크·서버 오류(요청 한도 429 포함)는 자동으로 최대 2번 더 시도하고, 그래도 실패한 항목은 0으로 세지 않고 <b>—</b>로 표시합니다. 그 경우 합계·클릭률은 빠진 값만 더한 것이라 실제보다 작을 수 있습니다.<br />
     <b>채널 판별</b> — 링크 끝의 <code>?ch=yt</code>·<code>ig</code>·<code>fb</code>·<code>th</code>·<code>tt</code>·<code>nb</code> → 같은 세션에 저장된 값 → 유입 referrer → 기타 순.
     채널별 링크를 쓰면 가장 정확합니다.<br />
     <b>한계</b> — 같은 상품 카드를 0.8초 안에 두 번 누른 것은 1회로 셉니다. 그 밖의 봇·중복 필터는 없습니다.
@@ -121,7 +126,7 @@
 
 <script>
 (function () {
-  var TRACK = { base: "https://abacus.jasoncameron.dev", ns: "sgersg-cmd.github.io" };
+  var TRACK = { base: "https://abacus.jasoncameron.dev", ns: "sunmulcheck.sgersg-cmd.github.io" };
   var SOURCES = [
     ["yt", "유튜브"], ["ig", "인스타그램"], ["fb", "페이스북"], ["th", "쓰레드"],
     ["tt", "틱톡"], ["nb", "네이버 블로그"], ["etc", "기타(직접 유입)"]
@@ -139,99 +144,139 @@
   function pct(a, b) { return b > 0 ? (a / b * 100).toFixed(1) + "%" : "—"; }
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
+  var TIMEOUT_MS = 8000;  // 요청 하나가 이보다 오래 걸리면 실패로 보고 재시도
+  var GAP_MS = 10800;     // Abacus 한도(IP당 10초에 30요청) → 창 사이 대기
+  var WINDOW = 20;        // 한 창에서 보내는 최대 요청 수(재시도 포함)
+  var MAX_TRIES = 3;      // 키당 최대 조회 횟수(첫 조회 + 재시도 2회)
+
+  // 반환: 0 이상 = 값(404는 아직 없던 키라 0), -1 = 실패(재시도 대상)
   function getCount(key) {
     var u = TRACK.base + "/get/" + encodeURIComponent(TRACK.ns) + "/" + encodeURIComponent(key) +
       "?r=" + Math.random().toString(36).slice(2, 8);
-    return fetch(u).then(function (r) {
-      if (r.status === 404) return 0;
-      if (r.status === 429) return -1; // 잠시 뒤 재시도
-      if (!r.ok) return 0;
-      return r.json().then(function (j) { return j && typeof j.value === "number" ? j.value : 0; });
-    }).catch(function () { return 0; });
+    var opts = {}, ctrl = null, timer = null;
+    if (typeof AbortController !== "undefined") {
+      try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) { ctrl = null; }
+    }
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, TIMEOUT_MS);
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+    return fetch(u, opts).then(function (r) {
+      if (r.status === 404) { stop(); return 0; }
+      if (!r.ok) { stop(); return -1; }
+      return r.json().then(function (j) {
+        stop();
+        return j && typeof j.value === "number" && isFinite(j.value) ? j.value : -1;
+      }, function () { stop(); return -1; });
+    }, function () { stop(); return -1; });
   }
 
-  // Abacus 한도: IP당 10초에 30요청 → 20개씩 묶어 10.8초 간격으로 조회
+  // 34개 키를 Abacus 한도 안에서 조회한다.
+  // · 20개씩 끊어 보내고 창 사이는 10.8초 쉰다.
+  // · 실패(429·5xx·타임아웃·네트워크)는 다음 창에서 다시 시도한다(키당 최대 3회).
+  // · 끝까지 실패한 키는 0으로 속이지 않고 failed에 남겨 화면에 '—'로 표시한다.
   function fetchAll(keys, onProgress) {
-    var out = {}, i = 0, BATCH = 20;
-    function step() {
-      if (i >= keys.length) return Promise.resolve(out);
-      var batch = keys.slice(i, i + BATCH);
+    var counts = {}, failed = [], tries = {}, queue = keys.slice();
+    function windowStep() {
+      if (!queue.length) return Promise.resolve();
+      var batch = queue.slice(0, WINDOW);
+      queue = queue.slice(WINDOW);
       return Promise.all(batch.map(function (k) {
-        return getCount(k).then(function (v) { return [k, v]; });
+        return getCount(k).then(function (v) { return [k, v]; }, function () { return [k, -1]; });
       })).then(function (pairs) {
         var retry = [];
-        pairs.forEach(function (pr) { if (pr[1] === -1) retry.push(pr[0]); else out[pr[0]] = pr[1]; });
-        i += BATCH;
-        if (onProgress) onProgress(Math.min(i, keys.length), keys.length);
-        var more = i < keys.length;
-        if (!more && !retry.length) return out;
-        return sleep(10800).then(function () {
-          if (!retry.length) return null;
-          return Promise.all(retry.map(function (k) {
-            return getCount(k).then(function (v) { return [k, v < 0 ? 0 : v]; });
-          })).then(function (ps) { ps.forEach(function (pr) { out[pr[0]] = pr[1]; }); });
-        }).then(function () { return more ? step() : out; });
+        pairs.forEach(function (pr) {
+          if (pr[1] >= 0) { counts[pr[0]] = pr[1]; return; }
+          tries[pr[0]] = (tries[pr[0]] || 0) + 1;
+          if (tries[pr[0]] < MAX_TRIES) retry.push(pr[0]); else failed.push(pr[0]);
+        });
+        queue = retry.concat(queue);
+        if (onProgress) onProgress(Object.keys(counts).length + failed.length, keys.length);
+        if (!queue.length) return;
+        return sleep(GAP_MS).then(windowStep);
       });
     }
-    return step();
+    return windowStep().then(function () { return { counts: counts, failed: failed }; });
   }
 
-  function render(items, counts) {
-    var opens = 0, clicks = 0, itemClicks = 0;
-    SOURCES.forEach(function (s) {
-      opens += counts["v-" + s[0]] || 0;
-      clicks += counts["c-" + s[0]] || 0;
-    });
-    items.forEach(function (p) { itemClicks += counts["i-" + p.no] || 0; });
+  function render(items, res) {
+    var counts = res.counts || {}, failedList = res.failed || [];
+    var miss = {};
+    failedList.forEach(function (k) { miss[k] = true; });
 
-    document.getElementById("tileOpens").textContent = fmt(opens);
-    document.getElementById("tileClicks").textContent = fmt(clicks);
-    document.getElementById("tileCtr").textContent = pct(clicks, opens);
+    var opensOk = true, clicksOk = true, opens = 0, clicks = 0, itemOk = true, itemClicks = 0;
+    SOURCES.forEach(function (s) {
+      if (miss["v-" + s[0]]) opensOk = false; else opens += counts["v-" + s[0]] || 0;
+      if (miss["c-" + s[0]]) clicksOk = false; else clicks += counts["c-" + s[0]] || 0;
+    });
+    items.forEach(function (p) {
+      if (miss["i-" + p.no]) itemOk = false; else itemClicks += counts["i-" + p.no] || 0;
+    });
+
+    document.getElementById("tileOpens").textContent = opensOk ? fmt(opens) : "—";
+    document.getElementById("tileClicks").textContent = clicksOk ? fmt(clicks) : "—";
+    document.getElementById("tileCtr").textContent = opensOk && clicksOk ? pct(clicks, opens) : "—";
 
     var chHtml = "";
     SOURCES.forEach(function (s) {
+      var vOk = !miss["v-" + s[0]], cOk = !miss["c-" + s[0]];
       var v = counts["v-" + s[0]] || 0, c = counts["c-" + s[0]] || 0;
-      chHtml += "<tr><td>" + esc(s[1]) + '</td><td class="num">' + fmt(v) + '</td><td class="num">' +
-        fmt(c) + '</td><td class="num">' + pct(c, v) + "</td></tr>";
+      chHtml += "<tr><td>" + esc(s[1]) + '</td><td class="num">' + (vOk ? fmt(v) : "—") +
+        '</td><td class="num">' + (cOk ? fmt(c) : "—") +
+        '</td><td class="num">' + (vOk && cOk ? pct(c, v) : "—") + "</td></tr>";
     });
     document.getElementById("channelBody").innerHTML = chHtml;
 
+    function val(p) { return miss["i-" + p.no] ? -1 : (counts["i-" + p.no] || 0); }
     var ranked = items.slice().sort(function (a, b) {
-      var d = (counts["i-" + b.no] || 0) - (counts["i-" + a.no] || 0);
+      var d = val(b) - val(a);
       return d !== 0 ? d : (Number(a.no) - Number(b.no));
     });
-    var max = ranked.length ? (counts["i-" + ranked[0].no] || 0) : 0;
-    document.getElementById("itemTotal").textContent = "상품별 합계 " + fmt(itemClicks) + "회";
+    var max = 0;
+    ranked.forEach(function (p) { if (val(p) > max) max = val(p); });
+    document.getElementById("itemTotal").textContent = itemOk
+      ? "상품별 합계 " + fmt(itemClicks) + "회"
+      : "일부 조회 실패 · 불러온 것만 " + fmt(itemClicks) + "회";
     document.getElementById("itemList").innerHTML = ranked.map(function (p, idx) {
-      var c = counts["i-" + p.no] || 0;
+      var v = val(p), c = v < 0 ? 0 : v;
       var w = max > 0 ? Math.round(c / max * 100) : 0;
       return '<li class="row">' +
         '<span class="rank">' + (idx + 1) + "</span>" +
         '<span class="no">' + esc(p.no) + "</span>" +
         '<span class="title">' + esc(p.title) + "</span>" +
-        '<span class="bar"><i style="width:' + w + '%"></i></span>' +
-        '<span class="cnt">' + fmt(c) + "</span>" +
+        '<span class="pbar"><i style="width:' + w + '%"></i></span>' +
+        '<span class="cnt">' + (v < 0 ? "—" : fmt(c)) + "</span>" +
         "</li>";
     }).join("");
+
+    var warnEl = document.getElementById("warn");
+    if (failedList.length) {
+      warnEl.textContent = "⚠️ " + failedList.length + "개 항목을 불러오지 못했어요. 그 항목은 0이 아니라 '—'로 표시했고, 합계와 클릭률은 그만큼 실제보다 작을 수 있습니다. 잠시 후 '새로고침'을 눌러 주세요.";
+      warnEl.hidden = false;
+    } else {
+      warnEl.hidden = true;
+    }
 
     document.getElementById("tiles").hidden = false;
     document.getElementById("channelCard").hidden = false;
     document.getElementById("itemCard").hidden = false;
-    statusEl.textContent = "마지막 조회 " + new Date().toLocaleTimeString("ko-KR");
+    statusEl.textContent = (failedList.length
+      ? "일부 항목 조회 실패 (" + failedList.length + "개) · "
+      : "마지막 조회 ") + new Date().toLocaleTimeString("ko-KR");
   }
 
   function load() {
     statusEl.textContent = "상품 목록을 불러오는 중…";
+    document.getElementById("warn").hidden = true;
     fetch("products.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (items) {
+        if (!Array.isArray(items) || !items.length) throw new Error("상품 목록이 비어 있음");
         var keys = [];
         items.forEach(function (p) { keys.push("i-" + p.no); });
         SOURCES.forEach(function (s) { keys.push("v-" + s[0], "c-" + s[0]); });
         statusEl.textContent = "집계를 불러오는 중… (0 / " + keys.length + ")";
         return fetchAll(keys, function (done, total) {
           statusEl.textContent = "집계를 불러오는 중… (" + done + " / " + total + ") · 약 11초 걸려요";
-        }).then(function (counts) { render(items, counts); });
+        }).then(function (res) { render(items, res); });
       })
       .catch(function () {
         statusEl.textContent = "불러오지 못했어요. 잠시 후 새로고침해 주세요.";

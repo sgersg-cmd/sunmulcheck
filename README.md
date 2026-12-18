@@ -36,7 +36,7 @@ git add -A && git commit -m "add: 새 상품" && git push
 
 ## 클릭 추적 (2026-12-18 도입, 무료·가입 없음)
 
-- **어디에 세는가**: 무료 카운터 `https://abacus.jasoncameron.dev` (계정·가입 없음, CORS 허용, IP당 10초에 30요청 한도). 카운터 namespace는 `sgersg-cmd.github.io`.
+- **어디에 세는가**: 무료 카운터 `https://abacus.jasoncameron.dev` (계정·가입 없음, CORS 허용, IP당 10초에 30요청 한도). 카운터 namespace는 `sunmulcheck.sgersg-cmd.github.io`. (2026-12-18 22시 교차 검수에서, 이전 namespace `sgersg-cmd.github.io`에 남아 있던 배포 검증용 테스트 1건과 분리하려고 새 namespace로 시작했습니다. 이전 namespace는 더 이상 쓰지 않습니다.)
 - **카드 클릭**: `i-<상품번호>`(상품별)와 `c-<채널>`(채널별)을 1씩 올립니다. 같은 카드를 0.8초 안에 두 번 누른 것은 1회로 셉니다.
 - **페이지 열림**: `v-<채널>`.
 - **채널 판별**: 주소의 `?ch=` → 같은 세션에 저장된 값 → `document.referrer` 도메인(youtube·instagram·facebook·threads·tiktok·naver) → `etc`(기타) 순.
@@ -54,8 +54,8 @@ git add -A && git commit -m "add: 새 상품" && git push
   `?ch=` 없이 기존 주소(`https://sgersg-cmd.github.io/sunmulcheck/`)로 들어와도 referrer로 추정하고, 그것도 없으면 `etc`로 셉니다.
 - **쿠팡 subId**: 카드 클릭 시 쿠팡 단축링크에 `?subId=sc-<채널>-<번호>` (예: `sc-yt-14`)가 자동으로 붙습니다. 쿠팡 파트너스 리포트의 실적 상세(링크ID → 채널ID)에서도 어느 채널·상품인지 보입니다. 카카오 링크(`gift-link.kakao.com`)는 건드리지 않습니다.
 - **미리보기·검증용**: 주소 끝에 `?track=off`를 붙여 열면 카운터도 subId도 건드리지 않습니다.
-- **통계 보기**: https://sgersg-cmd.github.io/sunmulcheck/stats.html — 채널별 열림·클릭·클릭률, 상품별 클릭 순위. 누적 합계만 보이며(기간별 추이 없음), Abacus 한도 때문에 첫 20개 조회 → 10.8초 대기 → 나머지 조회로 약 11초 걸립니다.
-- **직접 확인**: `curl https://abacus.jasoncameron.dev/get/sgersg-cmd.github.io/i-14` → `{"value":N}` (없는 키는 404 = 0). 6개월간 아무도 조회·적립하지 않으면 카운터가 만료되니, 통계 페이지를 가끔 열면 연장됩니다.
+- **통계 보기**: https://sgersg-cmd.github.io/sunmulcheck/stats.html — 채널별 열림·클릭·클릭률, 상품별 클릭 순위. 누적 합계만 보이며(기간별 추이 없음), Abacus 한도 때문에 첫 20개 요청 → 10.8초 대기 → 나머지 요청으로 약 11초 걸립니다. 요청이 실패(네트워크·타임아웃 8초·429·5xx)하면 다음 창에서 최대 2번 더 시도하고, 끝까지 실패한 항목은 0으로 세지 않고 `—`로 표시하며 상단에 경고를 띄웁니다.
+- **직접 확인**: `curl https://abacus.jasoncameron.dev/get/sunmulcheck.sgersg-cmd.github.io/i-14` → `{"value":N}` (없는 키는 404 = 0). 6개월간 아무도 조회·적립하지 않으면 카운터가 만료되니, 통계 페이지를 가끔 열면 연장됩니다.
 - **알려진 한계**: 봇 필터 없음, 기간별(일·주) 분리 없음, 같은 사람이 여러 번 누르면 그대로 누적. 쿠팡 파트너스의 클릭 수와는 집계 기준이 달라 절대값이 조금 다를 수 있습니다.
 
 ## 고지
