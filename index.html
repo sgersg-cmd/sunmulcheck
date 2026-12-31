@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>선물체크 | 상황별 센스 있는 선물 추천</title>
-<meta name="description" content="영상에서 본 선물, 번호로 바로 찾으세요. 선물체크(@sunmulcheck)가 직접 고른 선물 아이템 39가지를 한 페이지에 모았습니다." />
+<meta name="description" content="영상에서 본 선물, 번호로 바로 찾으세요. 선물체크(@sunmulcheck)가 직접 고른 선물 아이템 40가지를 한 페이지에 모았습니다." />
 <meta name="theme-color" content="#FCF8F1" />
 <meta name="color-scheme" content="light" />
 <link rel="canonical" href="https://sgersg-cmd.github.io/sunmulcheck/" />
@@ -207,6 +207,21 @@
     transition:transform .16s ease;
   }
   .card:active{transform:scale(.982)}
+  .card.ended{cursor:default}
+  .card.ended:active{transform:none}
+  .card.ended .shot img{filter:grayscale(100%) brightness(.55)}
+  .card.ended .no{z-index:2}
+  .ended-mark{
+    position:absolute;inset:0;z-index:1;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(20,17,13,.30);
+    color:#fff;
+    font-size:15.5px;
+    font-weight:800;
+    letter-spacing:.03em;
+    text-shadow:0 1px 10px rgba(0,0,0,.35);
+  }
+  .card.ended h2{color:var(--muted)}
   .shot{
     position:relative;
     aspect-ratio:1 / 1;
@@ -218,7 +233,7 @@
   }
   .shot img{width:100%;height:100%;object-fit:cover}
   @media (hover:hover){
-    .card:hover .shot{box-shadow:0 2px 4px rgba(35,32,28,.05), 0 18px 34px -18px rgba(35,32,28,.5)}
+    .card:not(.ended):hover .shot{box-shadow:0 2px 4px rgba(35,32,28,.05), 0 18px 34px -18px rgba(35,32,28,.5)}
   }
   .no{
     position:absolute;
@@ -516,20 +531,36 @@
   }
 
   function cardHTML(p, index) {
+    var ended = p.status === "ended";
     var where = String(p.link).indexOf("coupang.com") !== -1 ? "쿠팡에서 열기" : "카카오 선물하기에서 열기";
     var hasBadge = !!p.badge;
+
+    var inner =
+      '<div class="shot">' +
+        '<img src="' + esc(p.image) + '" alt="" loading="' + (index < 4 ? "eager" : "lazy") + '" ' +
+          'decoding="async" referrerpolicy="no-referrer" width="900" height="900" />' +
+        '<span class="no">' + esc(p.no) + "</span>" +
+        (hasBadge ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
+        (ended ? '<span class="ended-mark" aria-hidden="true">판매 종료</span>' : "") +
+      "</div>" +
+      "<h2>" + esc(p.title) + "</h2>";
+
+    // status: "ended" → 판매 종료 카드: 링크 없음(클릭·추적 반응 0), 흑백 사진 + 중앙 문구.
+    if (ended) {
+      return (
+        '<li class="cell">' +
+        '<div class="card ended" data-no="' + esc(p.no) + '" role="link" aria-disabled="true" ' +
+        'aria-label="' + esc(p.no + "번 " + p.title + ", 판매 종료") + '">' +
+          inner +
+        "</div></li>"
+      );
+    }
 
     return (
       '<li class="cell">' +
       '<a class="card" href="' + esc(cardHref(p)) + '" data-no="' + esc(p.no) + '" target="_blank" rel="noopener noreferrer" ' +
       'aria-label="' + esc(p.no + "번 " + p.title + ", " + where) + '">' +
-        '<div class="shot">' +
-          '<img src="' + esc(p.image) + '" alt="" loading="' + (index < 4 ? "eager" : "lazy") + '" ' +
-            'decoding="async" referrerpolicy="no-referrer" width="900" height="900" />' +
-          '<span class="no">' + esc(p.no) + "</span>" +
-          (hasBadge ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
-        "</div>" +
-        "<h2>" + esc(p.title) + "</h2>" +
+        inner +
       "</a></li>"
     );
   }
@@ -611,9 +642,9 @@
       return r.json();
     })
     .then(function (data) {
-      // products.json 에서 hidden: true 인 항목은 목록·카테고리·검색·상품 수에서 뺀다.
-      // (2027-01-01: 08번 판매 종료 → hidden 처리. 번호는 그대로 두고 stats.html 은 products.json 전체를 읽는다.)
-      products = data.filter(function (p) { return !(p && p.hidden); });
+      // status === "ended" 인 항목은 목록·검색에 그대로 두고 카드만 판매 종료(흑백·클릭 불가)로 그린다.
+      // (2027-01-01: 08번 판매 종료 → status: "ended". 숨김이 아니라 표시 방식만 바뀐다.)
+      products = data;
       buildChips();
       render();
     })
