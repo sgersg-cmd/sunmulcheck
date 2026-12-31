@@ -4,6 +4,10 @@
 새 영상/상품이 생기면 products-batch1.json(또는 batch2.json)에 항목을 추가한 뒤
   python3 build_products.py
 를 실행하면 products.json이 갱신됩니다.
+
+주의: 이 스크립트는 products.json을 통째로 다시 만든다. 직접 넣은 항목·필드(예: 2027-01-01
+08번에 넣은 "hidden": true, "status": "ended")는 사라지므로 함부로 재실행하지 말 것.
+숨김이 필요하면 products.json을 직접 수정한다(index.html이 hidden: true 항목을 표시에서 뺀다).
 """
 import io
 import json
